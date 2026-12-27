@@ -29,3 +29,4 @@ svg{width:26px;height:26px;display:block;flex:none;fill:none;stroke:currentColor
 #droite{flex-wrap:wrap-reverse;justify-content:flex-end;max-width:calc(100vw - var(--g) - var(--d) - 190px)}@media (max-width:600px){#droite{max-width:calc(100vw - 28px)}#gauche{bottom:calc(max(var(--b) - 6px,0px) + 270px)}}
 @media (max-height:480px) and (orientation:landscape){#note{left:auto;right:calc(var(--d) + 10px);transform:none;max-width:36vw}}
 @media (orientation:portrait) and (max-width:600px){#page:not(.niveaux){padding-top:calc(var(--h) + 126px)}#page.niveaux{padding-top:calc(var(--h) + 122px);justify-content:flex-start}}
+#boule{float:right;margin:-4px -4px 6px 12px}

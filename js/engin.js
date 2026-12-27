@@ -4,7 +4,7 @@ var Engin = (function () {
   const F = Physique;
   /* n nom, m masse, r résistance au choc (vitesse), o orientable, act famille de commande, p prix en mode route, d description */
   const PIECES = {
-    chat: { n: 'Panier du chat', m: .9, r: 13, p: 0, d: 'Ficelle, le chat. Il n’a rien demandé.' },
+    chat: { n: 'Panier du chat', m: .9, r: 13, p: 0, d: 'Alucard. Il voulait un câlin, il a eu un panier.' },
     caisse: { n: 'Cadre de bois', m: .5, r: 10, p: 1, d: 'Léger. Relie les pièces entre elles.' },
     fer: { n: 'Cadre ferré', m: 1.1, r: 18, p: 2, d: 'Lourd, encaisse les gros chocs.' },
     roue: { n: 'Roue libre', m: .5, r: 14, roue: 1, p: 1, d: 'Tourne toute seule dans les descentes.' },

@@ -2,7 +2,7 @@
 var Niveaux = (function () {
   'use strict';
   const L = [
-    { id: 'pente', n: 'La pente', t: 'Première commande du duc : transporter un chat endormi. Il a précisé « sans le réveiller ». Le chat ne dort pas.', aide: 'Le panier, un cadre de chaque côté, une roue sous chaque cadre. La pente fait le reste.',
+    { id: 'pente', n: 'La pente', t: 'Première commande du duc : transporter Alucard, mon chat. À l’envers, dans mon miroir, son nom fait trembler les gens. À l’endroit, il veut des câlins.', aide: 'Le panier, un cadre de chaque côté, une roue sous chaque cadre. La pente fait le reste.',
       grille: [5, 4], depart: [0, 6.75], sol: [[-9, 8], [0, 6.7], [6, 5.6], [20, 2], [30, 0], [60, 0]], but: [38, 0], plume: [22, 4.9], sac: { caisse: 5, roue: 2 }, defi: { k: 'pieces', v: 5 } },
     { id: 'trou', n: 'Le trou', t: 'Le pont est « provisoirement absent » depuis onze ans. Prendre de l’élan.', aide: 'Un engin bas et long garde sa vitesse. Le cadre ferré supporte mieux l’atterrissage.',
       grille: [6, 4], depart: [0, 12.6], sol: [[-9, 14], [0, 12.5], [5, 11.3], [19, 4.6], [23, 4.2], [26, 5.2], [26.05, -4], [31, -4], [31.05, 3.2], [70, 3.2]], but: [48, 3.2], plume: [28.8, 8], sac: { caisse: 4, fer: 2, roue: 3 }, defi: { k: 'casse' } },
@@ -14,7 +14,7 @@ var Niveaux = (function () {
       grille: [7, 4], depart: [0, 6.75], sol: [[-9, 8], [0, 6.7], [5, 5.8], [16, 1.6], [19, -1], [22, -4], [38, -4], [45, -.7], [53, .4], [75, .4]], eau: [[17.4, 50.1, 0]], but: [60, .4], plume: [34, 2.3], sac: { caisse: 4, roue: 3, tonneau: 3, soufflet: 2 }, defi: { k: 'pieces', v: 9 } },
     { id: 'gouffre', n: 'Le gouffre', t: 'On m’assure qu’il a un fond. On me l’assure de loin.', aide: 'Les ballons soulèvent l’engin, les soufflets le poussent. Lâche les ballons un par un pour redescendre.',
       grille: [6, 5], depart: [0, .05], sol: [[-9, 0], [8, 0], [8.05, -30], [30, -30], [30.05, 1], [70, 1]], fond: -22, but: [40, 1], plume: [19, 8.5], sac: { caisse: 3, ballon: 3, soufflet: 2, sable: 1 }, defi: { k: 'pieces', v: 5 } },
-    { id: 'vis', n: 'La vis aérienne', t: 'Mes voisins disent que l’homme ne volera jamais. J’ai donc pris le chat.', aide: 'La vis tire dans le sens de sa flèche. Penche-la vers l’avant avec le balancier, ou aide-toi des soufflets.',
+    { id: 'vis', n: 'La vis aérienne', t: 'Mes voisins disent que l’homme ne volera jamais. J’ai donc pris Alucard.', aide: 'La vis tire dans le sens de sa flèche. Penche-la vers l’avant avec le balancier, ou aide-toi des soufflets.',
       grille: [6, 5], depart: [0, .05], sol: [[-9, 0], [16, 0], [18, 1], [18.05, 12], [60, 12]], but: [34, 12], plume: [12, 9], sac: { caisse: 5, vis: 2, horloge: 1, balancier: 1, soufflet: 1, roue: 2 }, defi: { k: 'temps', v: 12 } },
     { id: 'planeur', n: 'Le planeur', t: 'Vol d’essai depuis la colline. Le chat a demandé par écrit à qui adresser les réclamations.', aide: 'Les ailes portent quand l’engin va vite. Du poids à l’avant l’empêche de se cabrer.',
       grille: [7, 5], depart: [0, 30.1], sol: [[-9, 32], [0, 30], [7, 28.4], [22, 21], [28, 20.4], [28.05, -10], [72, -10], [72.05, 2], [130, 2]], fond: -8, but: [90, 2], plume: [54, 16], sac: { caisse: 5, aile: 3, roue: 2, fusee: 1, sable: 1 }, defi: { k: 'sansfusee' } },
