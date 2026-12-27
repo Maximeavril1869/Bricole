@@ -23,10 +23,15 @@ var Engin = (function () {
   };
   const DIR = [[1, 0], [0, 1], [-1, 0], [0, -1]], VX = [1, 0, -1, 0], ORDRE = Object.keys(PIECES);
   const H = .48;
+  /* poids d'une pièce, améliorations comprises : il compte dans l'inertie, l'élan et le centre de gravité */
+  function masse(k, am) {
+    const q = PIECES[k]; let m = q.m; am = am || {}; if (am.sec && (k === 'caisse' || k === 'fer')) m *= .7; if (am.chene && !q.roue && k !== 'chat') m *= 1.2;
+    if (k === 'horloge') m += am.ressort ? .7 : 0; if (k === 'motrice') m += (am.nerf ? .25 : 0) + (am.pales ? .2 : 0); if (q.roue) m += (am.cuir ? .12 : 0) + (am.lames ? .15 : 0); if (k === 'vis' && am.vis) m += .3; if (k === 'fusee' && am.meche) m += .4; return m;
+  }
   /* p : liste {k,x,y,o} ; x0,y0 position monde du coin bas gauche de la grille */
   /* am : améliorations (grande route seulement) */
   function neuf(niv, P, am) {
-    am = am || {}; const ajuste = (k) => { const q = PIECES[k]; return Object.assign({}, q, { m: q.m * (am.sec && (k === 'caisse' || k === 'fer') ? .7 : 1), r: q.r * (am.chene ? 1.3 : 1) }); };
+    am = am || {}; const ajuste = (k) => { const q = PIECES[k]; return Object.assign({}, q, { m: masse(k, am), r: q.r * (am.chene ? 1.3 : 1) }); };
     const m = F.monde(F.indexSol(niv.sol)); m.muSol = 1; const J = { m, niv, am, cel: [], amas: [], casse: 0, en: 0, enMax: 0, cmd: { pedale: 0, balancier: 0, vis: 0 }, ev: [], fin: 0, t: 0, plume: 0, cles: (niv.cles || []).map((c) => ({ x: c[0], y: c[1], pris: 0 })), blocs: [], utilise: 0, maxX: 0 };
     for (const b of niv.blocs || []) { const [x, y, w, h, mode, a] = b, mass = mode ? w * h * mode : 0; J.blocs.push(F.corps(m, { x, y, a: (a || 0) * Math.PI / 180, m: mass, I: mass ? F.inertieBoite(mass, w / 2, h / 2) : 0, mu: .6, f: [{ b: 1, x: 0, y: 0, w: w / 2, h: h / 2 }], bloc: 1 })); }
     const [x0, y0] = niv.depart; J.cel = P.map((p, i) => { const q = ajuste(p.k); return { i, k: p.k, q, gx: p.x, gy: p.y, o: p.o || 0, ox: x0 + p.x + .5, oy: y0 + p.y + .5, liens: new Set(), vie: 1, c: null, cd: 0, on: 0, serv: 0, roue: null }; });
@@ -98,6 +103,6 @@ var Engin = (function () {
   }
   /* pièces reliées au chat */
   function isole(P) { const c = P.find((p) => p.k === 'chat'); if (!c) return P.slice(); const S = new Set([c]), F0 = [c]; while (F0.length) { const a = F0.pop(); for (const b of P) if (!S.has(b) && Math.abs(a.x - b.x) + Math.abs(a.y - b.y) === 1 && !(PIECES[a.k].roue && PIECES[b.k].roue) && !PIECES[a.k].roue) { S.add(b); F0.push(b); } } return P.filter((p) => !S.has(p)); }
-  return { PIECES, ORDRE, DIR, neuf, repart, pas, actionne, reste, pret, pos, corpsDe, sens, isole, H };
+  return { masse, PIECES, ORDRE, DIR, neuf, repart, pas, actionne, reste, pret, pos, corpsDe, sens, isole, H };
 })();
 if (typeof module !== 'undefined') module.exports = Engin;

@@ -1,6 +1,16 @@
 # Carnet de bord de Bricole
 
-Version en ligne : **1.2.0**
+Version en ligne : **1.3.0**
+
+## 27/12/2026 — 1.3.0 : marche arrière à gauche, améliorations pesantes
+
+Demandes de Maxime : la marche arrière à gauche (la marche avant reste à droite) ; une amélioration plus lourde doit peser sur la vitesse et le centre de gravité.
+
+- Commandes : reculer en bas à gauche, même taille qu'avancer ; les boutons du balancier passent au-dessus.
+- Poids : `Engin.masse(k, am)`. Long ressort +50 % sur le mouvement ; chêne +20 % sauf roues et panier ; nerf, cuir, lames et pales sur les roues ; pas de vis sur la vis ; double mèche sur les fusées. Bois sec allège. Rien pour Alucard, la toile fine, la clé d'or et le grand atelier. Le poids est écrit dans chaque case.
+- Mesure (pilote automatique, 4 routes) : sans rien 200 m ; long ressort 186 ; chêne 178 ; bois sec 215 ; cuir 233 ; toile fine 193 ; Ronron 298. Les branches sont donc des compromis, voulus. Alucard, sans poids, est la plus forte : à surveiller.
+
+Vérifié : 10 tests, partie au doigt sur cinq écrans, aucun bouton superposé. Non vérifié : vrai appareil.
 
 ## 27/12/2026 — 1.2.0 : améliorations de la grande route
 
