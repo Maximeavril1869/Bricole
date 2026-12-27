@@ -15,8 +15,9 @@ var Route = (function () {
     while (x < FIN) { const d = Math.min(1, x / 2600), L = MENU.filter((m) => x >= m[0]).pop()[1]; let k; do k = L[Math.floor(al() * L.length)]; while (k === avant || k === 'montee' && y > 26 || k === 'descente' && y < -14); avant = k; T[k](d); if (x > cle) { cles.push([+(x - 3).toFixed(1), +y.toFixed(1) + 1.6]); cle = x + 62 + d * 50; } }
     return { id: 'route', n: 'La grande route', libre: 1, grille: [8, 6], depart: [0, .05], sol: P, eau, cles, blocs: blocs.slice(0, 60), fond: -80 };
   }
-  const budget = (faits) => 10 + Math.floor(faits / 2); /* faits : objectifs atteints dans les niveaux */
-  const cout = (L) => L.reduce((s, p) => s + Engin.PIECES[p.k].p, 0);
-  return { fabrique, VILLES, ville, suivante, budget, cout };
+  const prix = (k, am) => (am && am.pales && k === 'motrice' ? 1 : Engin.PIECES[k].p);
+  const budget = (faits, am) => 10 + Math.floor(faits / 2) + (am && am.atelier ? 5 : 0); /* faits : objectifs atteints dans les niveaux */
+  const cout = (L, am) => L.reduce((s, p) => s + prix(p.k, am), 0);
+  return { fabrique, VILLES, ville, suivante, budget, cout, prix };
 })();
 if (typeof module !== 'undefined') module.exports = Route;

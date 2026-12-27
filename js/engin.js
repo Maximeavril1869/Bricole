@@ -24,14 +24,16 @@ var Engin = (function () {
   const DIR = [[1, 0], [0, 1], [-1, 0], [0, -1]], VX = [1, 0, -1, 0], ORDRE = Object.keys(PIECES);
   const H = .48;
   /* p : liste {k,x,y,o} ; x0,y0 position monde du coin bas gauche de la grille */
-  function neuf(niv, P) {
-    const m = F.monde(F.indexSol(niv.sol)); m.muSol = 1; const J = { m, niv, cel: [], amas: [], casse: 0, en: 0, enMax: 0, cmd: { pedale: 0, balancier: 0, vis: 0 }, ev: [], fin: 0, t: 0, plume: 0, cles: (niv.cles || []).map((c) => ({ x: c[0], y: c[1], pris: 0 })), blocs: [], utilise: 0, maxX: 0 };
+  /* am : améliorations (grande route seulement) */
+  function neuf(niv, P, am) {
+    am = am || {}; const ajuste = (k) => { const q = PIECES[k]; return Object.assign({}, q, { m: q.m * (am.sec && (k === 'caisse' || k === 'fer') ? .7 : 1), r: q.r * (am.chene ? 1.3 : 1) }); };
+    const m = F.monde(F.indexSol(niv.sol)); m.muSol = 1; const J = { m, niv, am, cel: [], amas: [], casse: 0, en: 0, enMax: 0, cmd: { pedale: 0, balancier: 0, vis: 0 }, ev: [], fin: 0, t: 0, plume: 0, cles: (niv.cles || []).map((c) => ({ x: c[0], y: c[1], pris: 0 })), blocs: [], utilise: 0, maxX: 0 };
     for (const b of niv.blocs || []) { const [x, y, w, h, mode, a] = b, mass = mode ? w * h * mode : 0; J.blocs.push(F.corps(m, { x, y, a: (a || 0) * Math.PI / 180, m: mass, I: mass ? F.inertieBoite(mass, w / 2, h / 2) : 0, mu: .6, f: [{ b: 1, x: 0, y: 0, w: w / 2, h: h / 2 }], bloc: 1 })); }
-    const [x0, y0] = niv.depart; J.cel = P.map((p, i) => { const q = PIECES[p.k]; return { i, k: p.k, q, gx: p.x, gy: p.y, o: p.o || 0, ox: x0 + p.x + .5, oy: y0 + p.y + .5, liens: new Set(), vie: 1, c: null, cd: 0, on: 0, serv: 0, roue: null }; });
+    const [x0, y0] = niv.depart; J.cel = P.map((p, i) => { const q = ajuste(p.k); return { i, k: p.k, q, gx: p.x, gy: p.y, o: p.o || 0, ox: x0 + p.x + .5, oy: y0 + p.y + .5, liens: new Set(), vie: 1, c: null, cd: 0, on: 0, serv: 0, roue: null }; });
     const en = (x, y) => J.cel.find((c) => c.gx === x && c.gy === y); for (const c of J.cel) for (const [dx, dy] of [[1, 0], [0, 1]]) { const d = en(c.gx + dx, c.gy + dy); if (d && !(c.q.roue && d.q.roue)) { c.liens.add(d.i); d.liens.add(c.i); } }
-    for (const c of J.cel) if (c.k === 'horloge') J.en += 22; J.enMax = J.en;
+    for (const c of J.cel) if (c.k === 'horloge') J.en += am.ressort ? 30 : 22; J.enMax = J.en;
     /* roues : corps à part, posées sur un voisin (dessus d'abord) */
-    for (const c of J.cel) if (c.q.roue) { c.roue = F.corps(m, { x: c.ox, y: c.oy, m: c.q.m, I: c.q.m * .125 * 1.4, mu: 1.25, f: [{ x: 0, y: 0, r: .5, rb: .12, cel: c }], groupe: 0, cel: c }); }
+    for (const c of J.cel) if (c.q.roue) { c.roue = F.corps(m, { x: c.ox, y: c.oy, m: c.q.m, I: c.q.m * .125 * 1.4, mu: am.cuir ? 1.7 : 1.25, f: [{ x: 0, y: 0, r: .5, rb: .12, cel: c }], groupe: 0, cel: c }); }
     amas(J); for (const c of J.cel) if (c.q.roue) accroche(J, c);
     m.forces = (dt) => forces(J, dt); m.lies = (a, b) => { const c = a.cel && a.cel.roue === a ? a : b.cel && b.cel.roue === b ? b : null; if (!c) return false; const o = c === a ? b : a; return !!(c.cel.jt && c.cel.jt.a === o) || (!!c.cel.libre && m.t - c.cel.libre < .4); };
     J.chat = J.cel.find((c) => c.k === 'chat'); return J;
@@ -45,7 +47,7 @@ var Engin = (function () {
       const o = { m: M, I, f, mu: .45 }; if (src) { const [x, y] = F.versMonde(src, X, Y), [vx, vy] = F.vitesse(src, x, y); Object.assign(o, { x, y, a: src.a, vx, vy, w: src.w }); } else { o.x = X; o.y = Y; } const n = F.corps(m, o); neufs.push([n, L, f]); }
     for (const [n, L, f] of neufs) L.forEach((d, i) => { d.c = n; d.lx = f[i].x; d.ly = f[i].y; }); m.mem.clear(); J.amas = [...new Set(J.cel.filter((c) => c.vie && c.c && !c.q.roue).map((c) => c.c))];
   }
-  function accroche(J, c) { const V = [...c.liens].map((i) => J.cel[i]).filter((d) => d.vie && !d.q.roue && d.c).sort((a, b) => (b.gy - a.gy) || a.i - b.i), d = V[0]; if (c.jt) J.m.joints = J.m.joints.filter((j) => j !== c.jt); c.jt = null; if (!d) { if (!c.libre) c.libre = J.m.t || .001; return; } c.libre = 0; const x = d.lx + c.gx - d.gx, y = d.ly + c.gy - d.gy; c.jt = F.essieu(d.c, x, y, c.roue, { hz: 6.5, z: .7 }); c.port = d; J.m.joints.push(c.jt); }
+  function accroche(J, c) { const V = [...c.liens].map((i) => J.cel[i]).filter((d) => d.vie && !d.q.roue && d.c).sort((a, b) => (b.gy - a.gy) || a.i - b.i), d = V[0]; if (c.jt) J.m.joints = J.m.joints.filter((j) => j !== c.jt); c.jt = null; if (!d) { if (!c.libre) c.libre = J.m.t || .001; return; } c.libre = 0; const x = d.lx + c.gx - d.gx, y = d.ly + c.gy - d.gy; c.jt = F.essieu(d.c, x, y, c.roue, J.am.lames ? { hz: 5.6, z: .95 } : { hz: 6.5, z: .7 }); c.port = d; J.m.joints.push(c.jt); }
   function delie(J, c, tout) { for (const i of [...c.liens]) { c.liens.delete(i); J.cel[i].liens.delete(c.i); } if (tout) c.vie = 0; }
   function brise(J, L) { const v = new Set(); for (const [c, tout] of L) { if (!c.vie) continue; J.casse++; const [x, y] = pos(c); J.ev.push(['casse', x, y, c.k, tout ? 1 : 0]); if (c.q.roue) { delie(J, c); accroche(J, c); continue; } v.add(c.c); delie(J, c, tout); } if (v.size) { amas(J, [...v]); for (const c of J.cel) if (c.q.roue && c.jt && v.has(c.jt.a)) accroche(J, c); } }
   const pos = (c) => c.q.roue ? [c.roue.x, c.roue.y] : F.versMonde(c.c, c.lx, c.ly), corpsDe = (c) => c.q.roue ? c.roue : c.c;
@@ -58,17 +60,17 @@ var Engin = (function () {
     for (const c of vivant) {
       if (c.cd > 0) c.cd -= dt; const b = corpsDe(c), [x, y] = pos(c), [vx, vy] = F.vitesse(b, x, y), v = Math.hypot(vx, vy);
       F.pousse(b, -vx * v * .006 * dt, -vy * v * .006 * dt, x, y);
-      for (const [a, z, h] of eau) if (x > a && x < z && y - .5 < h) { const im = Math.min(1, (h - y + .5)), por = c.q.flot ? 3.1 : c.q.roue ? .75 : .52; F.pousse(b, -vx * im * 1.1 * dt, (por * im * -F.G - vy * im * 2.2) * dt, x, y); if (c.q.roue && !c.eau) { c.eau = 1; J.ev.push(['plouf', x, h]); } if (c.k === 'motrice' && c.jt) F.pousse(b, -b.w * im * .55 * dt, 0, x, y); b.w *= 1 - .8 * im * dt; }
-      if (c.k === 'motrice' && c.jt) { const j = c.jt, on = ped && J.en > 0 && amoteur(j.a); j.cible = on ? -ped * 17 : null; if (on) { j.couple = 8; dep = 1; } }
-      else if (c.k === 'vis') { c.on = J.cmd.vis && J.en > 0 && amoteur(b) ? 1 : 0; if (c.on) { const [dx, dy] = sens(c); F.pousse(b, dx * 62 * dt, dy * 62 * dt, x, y); dep = Math.max(dep, 1.2); } }
+      for (const [a, z, h] of eau) if (x > a && x < z && y - .5 < h) { const im = Math.min(1, (h - y + .5)), por = c.q.flot ? 3.1 : c.q.roue ? .75 : .52; F.pousse(b, -vx * im * 1.1 * dt, (por * im * -F.G - vy * im * 2.2) * dt, x, y); if (c.q.roue && !c.eau) { c.eau = 1; J.ev.push(['plouf', x, h]); } if (c.k === 'motrice' && c.jt) F.pousse(b, -b.w * im * (J.am.pales ? 1.5 : .55) * dt, 0, x, y); b.w *= 1 - .8 * im * dt; }
+      if (c.k === 'motrice' && c.jt) { const j = c.jt, on = ped && J.en > 0 && amoteur(j.a); j.cible = on ? -ped * (J.am.nerf ? 19.5 : 17) : null; if (on) { j.couple = J.am.nerf ? 8.8 : 8; dep = 1; } }
+      else if (c.k === 'vis') { c.on = J.cmd.vis && J.en > 0 && amoteur(b) ? 1 : 0; if (c.on) { const [dx, dy] = sens(c); F.pousse(b, dx * 62 * dt, dy * 62 * dt, x, y); dep = Math.max(dep, J.am.vis ? .6 : 1.2); } }
       else if (c.k === 'soufflet' && c.serv > 0) { const [dx, dy] = sens(c); c.serv -= dt; F.pousse(b, dx * 85 * dt, dy * 85 * dt, x, y); }
-      else if (c.k === 'fusee' && c.serv > 0) { const [dx, dy] = sens(c); c.serv -= dt; F.pousse(b, dx * 95 * dt, dy * 95 * dt, x, y); if (c.serv <= 0) c.vide = 1; }
-      else if (c.k === 'ballon' && !c.vide) { const [px, py] = F.versMonde(b, c.lx, c.ly + .5); F.pousse(b, 0, (32 - vy * 4.5) * dt, px, py); F.pousse(b, -vx * .8 * dt, 0, px, py); }
+      else if (c.k === 'fusee' && c.serv > 0) { const [dx, dy] = sens(c); c.serv -= dt; F.pousse(b, dx * 95 * dt, dy * 95 * dt, x, y); if (c.serv <= 0) { c.serv = 0; if (J.am.meche && !c.deux) c.deux = 1; else c.vide = 1; } }
+      else if (c.k === 'ballon' && !c.vide) { const [px, py] = F.versMonde(b, c.lx, c.ly + .5); F.pousse(b, 0, ((J.am.toile ? 40 : 32) - vy * 4.5) * dt, px, py); F.pousse(b, -vx * .8 * dt, 0, px, py); }
       else if (c.k === 'aile') { const [dx, dy] = sens(c), nx = -dy, ny = dx, vn = vx * nx + vy * ny, vt = vx * dx + vy * dy; let f = -vn * Math.min(v, 16) * 1.05 + Math.min(vt * vt, 200) * .055 * (vt > 0 ? 1 : 0); f = Math.max(-60, Math.min(60, f)); F.pousse(b, nx * f * dt, ny * f * dt, x, y); }
       else if (c.k === 'toile' && c.on) { const [px, py] = F.versMonde(b, c.lx, c.ly + .8), k = Math.min(9, 1.5 * v); F.pousse(b, -vx * k * .5 * dt, -vy * k * dt, px, py); }
       else if (c.k === 'balancier' && J.cmd.balancier) b.w += -J.cmd.balancier * 42 * b.ii * dt;
     }
-    if (dep) J.en = Math.max(0, J.en - dt * dep);
+    if (dep) J.en = Math.max(0, J.en - dt * dep); else if (J.am.ronron && !ped && !J.cmd.vis) J.en = Math.min(J.enMax, J.en + dt * .35);
   }
   /* commandes ponctuelles : la famille entière, sauf les ballons et sacs, un par un */
   function actionne(J, act) {
@@ -83,14 +85,19 @@ var Engin = (function () {
   /* ---------- un pas de jeu ---------- */
   function pas(J) {
     const m = J.m; m.chocs.length = 0; F.pas(m); J.t += F.DT; const L = []; for (const h of m.chocs) { let max = 0; for (const [f, autre, ma, mb] of [[h.fa, h.b, h.ma, h.mb], [h.fb, h.a, h.mb, h.ma]]) { if (!f || !f.cel || !f.cel.vie) continue; const v = h.v * Math.min(1, Math.sqrt(2 * mb / (ma + mb))); const c = f.cel; max = Math.max(max, v); if (v > c.q.r && c.liens.size && !(autre && autre.cel)) L.push([c, v > c.q.r * 1.6 && c.k !== 'chat' && !c.q.roue]); } if (max > 5) J.ev.push(['choc', h.x, h.y, max]); }
-    for (const c of J.cel) if (c.jt && c.jt.ec > .62) L.push([c, 0]); if (L.length) brise(J, L);
+    for (const c of J.cel) if (c.jt && c.jt.ec > (J.am.lames ? .95 : .62)) L.push([c, 0]); if (L.length) brise(J, L);
     const [x, y] = pos(J.chat), n = J.niv; if (x > J.maxX) J.maxX = x; if (n.plume && !J.plume && J.cel.some((c) => { if (!c.vie || !c.liens.size && c.k !== 'chat') return false; const [a, b] = pos(c); return Math.hypot(a - n.plume[0], b - n.plume[1]) < 1.05; })) { J.plume = 1; J.ev.push(['plume', ...n.plume]); }
-    for (const k of J.cles) if (!k.pris && J.cel.some((c) => { if (!c.vie || !c.liens.size) return false; const [a, b] = pos(c); return Math.hypot(a - k.x, b - k.y) < 1.2; })) { k.pris = 1; J.en = Math.min(J.enMax, J.en + J.enMax * .5); J.ev.push(['cle', k.x, k.y]); }
+    for (const k of J.cles) if (!k.pris && J.cel.some((c) => { if (!c.vie || !c.liens.size) return false; const [a, b] = pos(c); return Math.hypot(a - k.x, b - k.y) < (J.am.flair ? 5 : 1.2); })) { k.pris = 1; J.en = Math.min(J.enMax, J.en + J.enMax * (J.am.cle ? 1 : .5)); J.ev.push(['cle', k.x, k.y]); }
     if (n.but && !J.fin && Math.abs(x - n.but[0]) < 1.25 && y > n.but[1] - .4 && y < n.but[1] + 2.7) { J.dansBut = (J.dansBut || 0) + F.DT; if (J.dansBut > .25) { J.fin = 1; J.ev.push(['fin', x, y]); } } else J.dansBut = 0;
     if (!J.fin && (y < (n.fond == null ? -60 : n.fond) || x < n.sol[0][0] - 2)) { J.fin = 2; }
   }
+  /* « Sur ses pattes » : l'engin repart à neuf, au sol praticable le plus proche en arrière */
+  function repart(J, P) {
+    const n = J.niv, S = J.m.sol, w = n.grille[0]; let x = Math.max(0, J.maxX - w / 2); for (; x > 0; x -= .5) { let a = 1e9, b = -1e9, loin = -1e9; for (let u = -1; u <= w + 1; u += .5) { const h = F.hauteur(S, x + u); a = Math.min(a, h); b = Math.max(b, h); } for (let u = -12; u <= 12; u += 1) loin = Math.max(loin, F.hauteur(S, x + u)); if (b - a < 2.2 && loin - b < 5.5 && !(n.eau || []).some((e) => x + w + 1 > e[0] && x - 1 < e[1])) break; }
+    x = Math.max(0, x); let y = -1e9; for (let u = -.5; u <= w + .5; u += .25) y = Math.max(y, F.hauteur(S, x + u)); const K = neuf(Object.assign({}, n, { depart: [x, y + .05], blocs: (n.blocs || []).filter((b) => b[0] < x - 3 || b[0] > x + w + 3) }), P, J.am); K.niv = n; K.t = J.t; K.maxX = J.maxX; K.en = K.enMax * .6; K.repris = 1; J.cles.forEach((c, i) => { K.cles[i].pris = c.pris; }); K.humeur = 1; return K;
+  }
   /* pièces reliées au chat */
   function isole(P) { const c = P.find((p) => p.k === 'chat'); if (!c) return P.slice(); const S = new Set([c]), F0 = [c]; while (F0.length) { const a = F0.pop(); for (const b of P) if (!S.has(b) && Math.abs(a.x - b.x) + Math.abs(a.y - b.y) === 1 && !(PIECES[a.k].roue && PIECES[b.k].roue) && !PIECES[a.k].roue) { S.add(b); F0.push(b); } } return P.filter((p) => !S.has(p)); }
-  return { PIECES, ORDRE, DIR, neuf, pas, actionne, reste, pret, pos, corpsDe, sens, isole, H };
+  return { PIECES, ORDRE, DIR, neuf, repart, pas, actionne, reste, pret, pos, corpsDe, sens, isole, H };
 })();
 if (typeof module !== 'undefined') module.exports = Engin;

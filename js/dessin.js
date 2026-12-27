@@ -1,7 +1,7 @@
 /* Bricole : tout le dessin, à l'encre et au lavis sur papier sombre. */
 var Dessin = (function () {
   'use strict';
-  const cv = document.getElementById('scene'), g = cv.getContext('2d'); let W = 0, H = 0, dpr = 1, S = 50, cx = 0, cy = 0, t = 0, fonds = null, part = [], secoue = 0;
+  const cv = document.getElementById('scene'); let g = cv.getContext('2d'), W = 0, H = 0, dpr = 1, S = 50, cx = 0, cy = 0, t = 0, fonds = null, part = [], secoue = 0;
   const ENCRE = '#241509', al = (n) => { let s = Math.imul(n | 0, 1274126177); s ^= s >>> 15; return ((Math.imul(s, 2246822519) >>> 0) % 10000) / 10000; };
   function taille() { dpr = Math.min(2.5, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px'; fonds = null; }
   /* ---------- pièces, dessinées une fois dans des vignettes ---------- */
@@ -117,6 +117,8 @@ var Dessin = (function () {
   function dessineVignette(c, k, s) { c.width = c.height = Math.round(s * dpr); const q = c.getContext('2d'), v = vignette(k), z = c.width / 1.18, d = c.width / 2; if (k === 'vis' || k === 'ballon' || k === 'balancier' || k === 'chat') { const G = g; } q.drawImage(v, d - z * C0 / 2, d - z * C0 / 2, z * C0, z * C0); }
   /* les pièces animées ont une vignette complète pour les menus */
   for (const [k, f] of [['vis', (q) => { for (let i = 0; i < 4; i++) { const l = .46 - i * .08; q.beginPath(); q.ellipse(-.22 + i * .19, 0, .08, l, .25, 0, 7); q.fillStyle = i % 2 ? '#e8d4a4' : '#f8ecc8'; q.fill(); trait(q, .024); } }], ['ballon', (q) => { q.save(); q.translate(0, -.17); q.scale(.5, .5); q.beginPath(); q.ellipse(0, 0, .62, .66, 0, 0, 7); q.fillStyle = lav(q, -.5, -.6, .5, .5, '#d8604a', '#7a2418'); q.fill(); trait(q, .06); q.beginPath(); q.ellipse(0, 0, .22, .66, 0, 0, 7); q.fillStyle = 'rgba(248,232,200,.5)'; q.fill(); trait(q, .03); q.restore(); }], ['balancier', (q) => { rayons(q, 3, 0, .4, .07, '#c89a50'); q.beginPath(); q.arc(0, 0, .11, 0, 7); q.fillStyle = laiton(q, .11); q.fill(); trait(q, .024); }]]) { const b = PIECE[k]; PIECE['m_' + k] = (q) => { b(q); f(q); }; }
+  /* tête d'Alucard dans un petit carré */
+  function tete(c, s) { const q = g; g = c.getContext('2d'); c.width = c.height = Math.round(s * dpr); g.setTransform(c.width / .8, 0, 0, c.width / .8, c.width / 2, c.height * .82); chat(.06, 0, 0, 0, 0); g = q; }
   const menu = (c, k, s) => dessineVignette(c, PIECE['m_' + k] ? 'm_' + k : k, s);
-  return { taille, image, eclat, menu, dort, versMonde, X, Y, secoue(v) { secoue = Math.max(secoue, v); }, vide() { part = []; }, get W() { return W; }, get H() { return H; }, get S() { return S; }, set S(v) { S = v; }, get cx() { return cx; }, set cx(v) { cx = v; }, get cy() { return cy; }, set cy(v) { cy = v; } };
+  return { taille, image, eclat, menu, dort, tete, versMonde, X, Y, secoue(v) { secoue = Math.max(secoue, v); }, vide() { part = []; }, get W() { return W; }, get H() { return H; }, get S() { return S; }, set S(v) { S = v; }, get cx() { return cx; }, set cx(v) { cx = v; }, get cy() { return cy; }, set cy(v) { cy = v; } };
 })();

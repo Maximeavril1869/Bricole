@@ -33,7 +33,13 @@ def joue(b, nom, w, h):
     tap('[data-a=lache]'); g.wait_for_timeout(150); a = mil('[data-c=pedale].grand'); cl.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': a[0], 'y': a[1]}]}); g.wait_for_timeout(200); assert ev('App.J.cmd.pedale') == 1; g.wait_for_timeout(700); cl.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); g.wait_for_timeout(80); assert ev('App.J.cmd.pedale') == 0, 'pédale collée'; shot('commandes'); n = ev("Engin.reste(App.J,'ballon')"); tap('[data-f=ballon]'); assert ev("Engin.reste(App.J,'ballon')") == n - 1
     tap('[data-a=atelier]'); tap('[data-a=niveaux]'); tap('[data-a=page]'); tap('[data-a=route]'); g.wait_for_timeout(300); ev("App.plan=[{k:'chat',x:1,y:1},{k:'caisse',x:0,y:1},{k:'horloge',x:2,y:1},{k:'motrice',x:0,y:0},{k:'motrice',x:2,y:0}]"); shot('route0'); tap('[data-a=lache]'); ev('App.J.cmd.pedale=1;window.VITESSE=5'); g.wait_for_timeout(3000); shot('route1'); ev('App.J.cmd.pedale=0'); 
     if not g.locator('.feuille').count(): tap('[data-a=arrive]')
-    g.wait_for_selector('.feuille'); shot('route2'); print(nom, 'terminé, erreurs :', er); c.close(); return not er
+    g.wait_for_selector('.feuille'); shot('route2')
+    # améliorations : acheter, reprendre, refus au-delà des points, budget
+    tap('.feuille [data-a=atelier]'); tap('[data-a=arbre]'); g.wait_for_timeout(200); shot('arbre0'); pt = lambda: ev("Arbre.gagnes(24,JSON.parse(localStorage.getItem('bricole:v1:profil')).loin)-Arbre.depense(JSON.parse(localStorage.getItem('bricole:v1:profil')).arbre)"); p0 = pt(); assert p0 >= 9, p0
+    for k in ('bois:0', 'bois:1', 'bois:2', 'chat:0', 'chat:1'): tap(f'[data-k="{k}"]')
+    assert pt() == p0 - 9; shot('arbre1'); assert g.locator('[data-k="air:2"]').is_disabled(); tap('[data-k="chat:1"]'); assert pt() == p0 - 7; tap('[data-k="chat:1"]'); tap('[data-a=fermeA]'); assert 'sur 27' in g.locator('#haut .t').inner_text(), g.locator('#haut .t').inner_text()
+    tap('[data-a=lache]'); ev('Object.assign(App.J,{maxX:60})'); ev('App.J.fin=2'); g.wait_for_timeout(1300); assert ev('App.J.repris') == 1 and ev('App.mode') == 'essai', 'sur ses pattes'; shot('pattes'); ev('App.J.fin=2'); g.wait_for_selector('.feuille'); tap('.feuille [data-a=atelier]'); tap('[data-a=arbre]'); tap('[data-a=reprend]'); assert pt() == p0; tap('[data-a=fermeA]'); ev("App.charge('pente')"); assert ev("!document.querySelector('[data-a=arbre]')")
+    print(nom, 'terminé, erreurs :', er); c.close(); return not er
 try:
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox']); sys.exit(0 if all([joue(b, n, *t) for n, t in T.items() if len(sys.argv) < 3 or n in sys.argv[2:]]) else 1)

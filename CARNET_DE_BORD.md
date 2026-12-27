@@ -1,6 +1,16 @@
 # Carnet de bord de Bricole
 
-Version en ligne : **1.1.0**
+Version en ligne : **1.2.0**
+
+## 27/12/2026 — 1.2.0 : améliorations de la grande route
+
+Demande de Maxime : un développement avec des points. Ses choix : seulement pour la grande route (les niveaux restent sans amélioration), et on ne peut pas tout avoir.
+
+- Points : 1 toutes les 3 plumes (12 au plus), 1 par ville atteinte (8). 20 points en tout, l'arbre en coûte 30. Reprise libre à tout moment.
+- Cinq branches de trois paliers (1, 2, 3 points) : horlogerie, charpente, roues, air, Alucard.
+- Réglage : mesuré par un pilote automatique sur 8 routes. La première version des effets rendait certains engins moins bons (cabrage, enlisement) : adoucie. En moyenne, avec ce pilote, un palier de l'horlogerie, de la charpente ou des roues va de -2 % à +12 % ; les branches air et Alucard n'ont pas été remesurées après réglage.
+
+Vérifié : 9 tests, partie au doigt sur cinq écrans. Non vérifié : vrai appareil, équilibre ressenti.
 
 ## 27/12/2026 — 1.1.0 : Alucard
 
