@@ -28,7 +28,7 @@ Application web statique, sans bibliothèque, sans compilation, sans image : tou
 
 ## Améliorations
 
-`Arbre.effets(profil.arbre)` donne un objet `am` (`{ ressort: 1, … }`) passé à `Engin.neuf`, `Route.prix`, `Route.budget`. Il est **vide hors de la grande route** : les preuves des niveaux ne changent pas. Une clé est lue là où elle agit (`J.am.<clé>`). `Engin.masse` donne le poids d'une pièce, améliorations comprises ; l'inertie et le centre de gravité en découlent dans `amas`. `Engin.repart` remet l'engin sur un sol sûr (« Sur ses pattes »).
+`Arbre.effets(profil.arbre)` donne un objet `am` (`{ ressort: 1, … }`) passé à `Engin.neuf`, `Route.prix`, `Route.budget`. Il est **vide hors de la grande route** : les preuves des niveaux ne changent pas. Une clé est lue là où elle agit (`J.am.<clé>`). `Engin.balance` donne le poids total (en kg, `KG` = 10 par unité) et le centre de gravité affichés dans l'atelier. `Engin.masse` donne le poids d'une pièce, améliorations comprises ; l'inertie et le centre de gravité en découlent dans `amas`. `Engin.repart` remet l'engin sur un sol sûr (« Sur ses pattes »).
 
 ## Sauvegarde
 

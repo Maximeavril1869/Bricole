@@ -4,7 +4,7 @@ var Engin = (function () {
   const F = Physique;
   /* n nom, m masse, r résistance au choc (vitesse), o orientable, act famille de commande, p prix en mode route, d description */
   const PIECES = {
-    chat: { n: 'Panier du chat', m: .9, r: 13, p: 0, d: 'Alucard. Il voulait un câlin, il a eu un panier.' },
+    chat: { n: 'Panier du chat', m: .9, r: 13, p: 0, d: 'Alucard, 4,5 kg, et son panier. Il voulait un câlin, il a eu un panier.' },
     caisse: { n: 'Cadre de bois', m: .5, r: 10, p: 1, d: 'Léger. Relie les pièces entre elles.' },
     fer: { n: 'Cadre ferré', m: 1.1, r: 18, p: 2, d: 'Lourd, encaisse les gros chocs.' },
     roue: { n: 'Roue libre', m: .5, r: 14, roue: 1, p: 1, d: 'Tourne toute seule dans les descentes.' },
@@ -23,6 +23,10 @@ var Engin = (function () {
   };
   const DIR = [[1, 0], [0, 1], [-1, 0], [0, -1]], VX = [1, 0, -1, 0], ORDRE = Object.keys(PIECES);
   const H = .48;
+  /* une unité de masse = 10 kg : le panier et Alucard (4,5 kg) font 9 kg */
+  const KG = 10;
+  /* poids total et centre de gravité d'un plan, roues comprises, en cases depuis le coin bas gauche */
+  function balance(P, am) { const seul = new Set(isole(P)); let m = 0, x = 0, y = 0; for (const p of P) { if (seul.has(p)) continue; const q = masse(p.k, am); m += q; x += q * (p.x + .5); y += q * (p.y + .5); } return m ? { kg: Math.round(m * KG), x: x / m, y: y / m } : null; }
   /* poids d'une pièce, améliorations comprises : il compte dans l'inertie, l'élan et le centre de gravité */
   function masse(k, am) {
     const q = PIECES[k]; let m = q.m; am = am || {}; if (am.sec && (k === 'caisse' || k === 'fer')) m *= .7; if (am.chene && !q.roue && k !== 'chat') m *= 1.2;
@@ -103,6 +107,6 @@ var Engin = (function () {
   }
   /* pièces reliées au chat */
   function isole(P) { const c = P.find((p) => p.k === 'chat'); if (!c) return P.slice(); const S = new Set([c]), F0 = [c]; while (F0.length) { const a = F0.pop(); for (const b of P) if (!S.has(b) && Math.abs(a.x - b.x) + Math.abs(a.y - b.y) === 1 && !(PIECES[a.k].roue && PIECES[b.k].roue) && !PIECES[a.k].roue) { S.add(b); F0.push(b); } } return P.filter((p) => !S.has(p)); }
-  return { masse, PIECES, ORDRE, DIR, neuf, repart, pas, actionne, reste, pret, pos, corpsDe, sens, isole, H };
+  return { masse, balance, KG, PIECES, ORDRE, DIR, neuf, repart, pas, actionne, reste, pret, pos, corpsDe, sens, isole, H };
 })();
 if (typeof module !== 'undefined') module.exports = Engin;

@@ -1,6 +1,16 @@
 # Carnet de bord de Bricole
 
-Version en ligne : **1.3.0**
+Version en ligne : **1.4.0**
+
+## 27/12/2026 — 1.4.0 : poids et centre de gravité dans l'atelier
+
+Demande de Maxime : voir le poids total et le centre de gravité en construisant ; Alucard pèse 4 à 5 kg.
+
+- Échelle : une unité de masse = 10 kg. Alucard 4,5 kg + panier 4,5 kg = les 0,9 déjà utilisés par le moteur : aucun réglage physique ne change.
+- `Engin.balance(plan, am)` : poids et centre de gravité, roues et améliorations comprises, pièces détachées exclues. Repère rond et fil à plomb, dans les niveaux aussi. Le poids de chaque pièce s'affiche quand on la choisit.
+- La force de la branche Alucard n'est pas modifiée (en attente de sa réponse).
+
+Vérifié : 11 tests (dont affichage = moteur), partie au doigt sur cinq écrans. Non vérifié : vrai appareil.
 
 ## 27/12/2026 — 1.3.0 : marche arrière à gauche, améliorations pesantes
 

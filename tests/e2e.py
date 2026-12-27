@@ -37,7 +37,7 @@ def joue(b, nom, w, h):
     # améliorations : acheter, reprendre, refus au-delà des points, budget
     tap('.feuille [data-a=atelier]'); tap('[data-a=arbre]'); g.wait_for_timeout(200); shot('arbre0'); pt = lambda: ev("Arbre.gagnes(24,JSON.parse(localStorage.getItem('bricole:v1:profil')).loin)-Arbre.depense(JSON.parse(localStorage.getItem('bricole:v1:profil')).arbre)"); p0 = pt(); assert p0 >= 9, p0
     for k in ('bois:0', 'bois:1', 'bois:2', 'chat:0', 'chat:1'): tap(f'[data-k="{k}"]')
-    assert pt() == p0 - 9; shot('arbre1'); assert g.locator('[data-k="air:2"]').is_disabled(); tap('[data-k="chat:1"]'); assert pt() == p0 - 7; tap('[data-k="chat:1"]'); tap('[data-a=fermeA]'); assert 'sur 27' in g.locator('#haut .t').inner_text(), g.locator('#haut .t').inner_text()
+    assert pt() == p0 - 9; shot('arbre1'); assert ev('Engin.balance(App.plan,{chene:1}).kg > Engin.balance(App.plan,{}).kg'); assert g.locator('[data-k="air:2"]').is_disabled(); tap('[data-k="chat:1"]'); assert pt() == p0 - 7; tap('[data-k="chat:1"]'); tap('[data-a=fermeA]'); assert 'sur 27' in g.locator('#haut .t').inner_text(), g.locator('#haut .t').inner_text()
     tap('[data-a=lache]'); ev('Object.assign(App.J,{maxX:60})'); ev('App.J.fin=2'); g.wait_for_timeout(1300); assert ev('App.J.repris') == 1 and ev('App.mode') == 'essai', 'sur ses pattes'; shot('pattes'); ev('App.J.fin=2'); g.wait_for_selector('.feuille'); tap('.feuille [data-a=atelier]'); tap('[data-a=arbre]'); tap('[data-a=reprend]'); assert pt() == p0; tap('[data-a=fermeA]'); ev("App.charge('pente')"); assert ev("!document.querySelector('[data-a=arbre]')")
     print(nom, 'terminé, erreurs :', er); c.close(); return not er
 try:
