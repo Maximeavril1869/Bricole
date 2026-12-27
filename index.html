@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bricole</title>
+<meta name="description" content="Assemble un engin dans l’atelier de Léonard, puis lâche-le.">
+<meta name="theme-color" content="#1a120d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Bricole">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+<script>window.APP_VERSION = '1.0.0';</script>
+<script>
+document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+document.addEventListener('dblclick', function (e) { e.preventDefault(); });
+</script>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="haut" hidden></div>
+<div id="etabli" hidden></div>
+<div id="gauche" class="cmds" hidden></div>
+<div id="droite" class="cmds" hidden></div>
+<div id="note" hidden></div>
+<div id="main" hidden><canvas></canvas></div>
+<div id="modale" hidden></div>
+<div id="page"></div>
+<div id="tourne">Tourne l’appareil : la route est plus large que haute.</div>
+<script src="js/physique.js"></script>
+<script src="js/engin.js"></script>
+<script src="js/niveaux.js"></script>
+<script src="js/route.js"></script>
+<script src="js/dessin.js"></script>
+<script src="js/son.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
