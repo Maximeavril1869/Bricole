@@ -1,6 +1,10 @@
 # Carnet de bord de Bricole
 
-Version en ligne : **1.0.0**
+Version en ligne : **1.0.1**
+
+## 27/12/2026 — 1.0.1
+
+Retouches de dessin : contour et corde du ballon, bandeau « Tourne l'appareil » qui cachait le titre en vertical.
 
 ## 27/12/2026 — 1.0.0 : première version jouable
 
